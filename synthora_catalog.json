@@ -1,0 +1,1290 @@
+{
+  "source_version": "1.3.1",
+  "observed": "2026-12-25",
+  "products": [
+    {
+      "name": "dnsdomain",
+      "url": "https://dnsdomain.hergertsynthora.com/service",
+      "amount": "1000",
+      "description": "Provide a public domain, HTTP(S) URL or email to retrieve Google DNS and RDAP observations. Returns DNS record sets, provider DNSSEC AD flag, registration metadata, capture times and per-query gaps. Failed queries remain unknown rather than absent. AD and descriptive hygiene fields do not certify domain security, ownership or legitimacy.",
+      "title": "DNS y registro de dominios",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "Domain, URL or email address to report on",
+            "examples": [
+              "stripe.com"
+            ]
+          }
+        },
+        "required": [
+          "domain"
+        ],
+        "examples": [
+          {
+            "domain": "stripe.com"
+          }
+        ]
+      }
+    },
+    {
+      "name": "npm_downloads_range",
+      "url": "https://npm-downloads-range.hergertsynthora.com/service",
+      "amount": "1000",
+      "description": "Returns a per-day download time series for an npm package over a period from keyless api.npmjs.org — the raw signal for trend and growth-rate detection. Lets autonomous agents compute momentum/decline and feed agent-to-agent dependency-selection scoring.",
+      "title": "Descargas diarias de npm",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "package": {
+            "type": "string",
+            "minLength": 1,
+            "description": "npm package, including scoped packages",
+            "examples": [
+              "express"
+            ]
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "last-day",
+              "last-week",
+              "last-month"
+            ],
+            "default": "last-week",
+            "description": "Named npm daily-download range: last-day, last-week or last-month. Defaults to last-week when a complete start/end pair is absent. Nonempty start and end together override period; unsupported period values are rejected only on the named-range branch.",
+            "examples": [
+              "last-week"
+            ]
+          },
+          "start": {
+            "type": "string",
+            "format": "date",
+            "description": "Start date text in YYYY-MM-DD form for an explicit npm start:end range. Used only when end is also nonempty; the pair overrides period. A lone start is ignored in favor of period/default. The current backend forwards date text without local calendar or ordering validation."
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "description": "End date text in YYYY-MM-DD form, paired with start for an explicit npm start:end range. The pair overrides period. A lone end is ignored in favor of period/default. Calendar validity, interval ordering and upstream range limits are not validated locally."
+          }
+        },
+        "required": [
+          "package"
+        ],
+        "examples": [
+          {
+            "package": "express",
+            "period": "last-week"
+          }
+        ]
+      }
+    },
+    {
+      "name": "who_gho_indicator_timeseries",
+      "url": "https://who-gho-indicator-timeseries.hergertsynthora.com/service",
+      "amount": "1000",
+      "description": "Returns WHO Global Health Observatory OData time series (ghoapi.azureedge.net/api) for an indicator such as life expectancy (WHOSIS_000001): country, year, sex dimension and numeric value. Autonomous agents and agent-to-agent (A2A) global-health analytics, ESG and country-benchmarking pipelines query it for authoritative WHO statistics.",
+      "title": "Series de indicadores de la OMS",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "indicatorCode": {
+            "type": "string",
+            "description": "indicatorCode",
+            "examples": [
+              "WHOSIS_000001"
+            ]
+          },
+          "$filter": {
+            "type": "string",
+            "description": "OData filter",
+            "examples": [
+              "SpatialDim eq 'USA'"
+            ]
+          },
+          "$top": {
+            "type": "integer",
+            "description": "maximum records",
+            "examples": [
+              2
+            ]
+          }
+        },
+        "required": [
+          "indicatorCode",
+          "$filter"
+        ],
+        "examples": [
+          {
+            "indicatorCode": "WHOSIS_000001",
+            "$filter": "SpatialDim eq 'USA'",
+            "$top": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "airport_weather_signed",
+      "url": "https://api.hergertsynthora.com/v1/airport-weather-signed",
+      "amount": "5000",
+      "description": "Observed METAR data for five US airports from NOAA/NWS Aviation Weather Center, signed with Ed25519 and ML-DSA-87. Each object includes its position in a hash-chained source registry. The free verifier checks signatures and expiry, not the chain. Observed data, not a flight decision, not certified. Synthora is not affiliated with NOAA or NWS and they do not endorse this service.",
+      "title": "Airport Weather Signed",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "icao": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]{4}$",
+            "description": "Sellable airports: KDEN, KJFK, KMIA, KORD, KSEA (case insensitive).",
+            "examples": [
+              "KJFK"
+            ]
+          }
+        },
+        "required": [
+          "icao"
+        ],
+        "examples": [
+          {
+            "icao": "KJFK"
+          }
+        ]
+      }
+    },
+    {
+      "name": "cve_intel",
+      "url": "https://api.hergertsynthora.com/v1/cve-intel",
+      "amount": "5000",
+      "description": "SYNTHORA cve-intel: Vulnerability intelligence that does not depend on NVD: one call merges OSV (GHSA, PyPA, RustSec, Go, MAL), CISA KEV (exploited in the wild, ransomware use, federal due date), FIRST EPSS (30-day exploitation probability) and the ENISA EUVD, with fixed versions, a P0-P3 patch priority, a plain-language plan by our own model (marked as AI) and a self-resolving calibration question (will it enter KEV in 30 days?). Accepts CVE, GHSA, PYSEC, RUSTSEC, GO and MAL ids. Ed25519-signed, no charge on failure or unknown id, no free tier.",
+      "title": "Cve Intel",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "CVE, GHSA, PYSEC, RUSTSEC, GO or MAL id",
+            "examples": [
+              "CVE-2024-3094"
+            ]
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ]
+          },
+          "explain": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "examples": [
+          {
+            "id": "CVE-2024-3094"
+          }
+        ]
+      }
+    },
+    {
+      "name": "deps_risk",
+      "url": "https://api.hergertsynthora.com/v1/deps-risk",
+      "amount": "5000",
+      "description": "Audit dependencies before install for 0.005 USDC on Base. Send up to 200 versioned packages or a lockfile (requirements.txt or package-lock.json). Review OSV vulnerability matches, fixes, KEV and EPSS where available. Check cobertura for missing detail, omitted packages and truncated findings.",
+      "title": "Deps Risk",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "packages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ecosystem": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                }
+              }
+            },
+            "examples": [
+              [
+                {
+                  "ecosystem": "pypi",
+                  "name": "requests",
+                  "version": "2.19.0"
+                },
+                {
+                  "ecosystem": "npm",
+                  "name": "lodash",
+                  "version": "4.17.15"
+                }
+              ]
+            ]
+          },
+          "lockfile": {
+            "type": "string",
+            "description": "requirements.txt or package-lock.json content"
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ]
+          },
+          "explain": {
+            "type": "boolean"
+          }
+        },
+        "examples": [
+          {
+            "packages": [
+              {
+                "ecosystem": "pypi",
+                "name": "requests",
+                "version": "2.19.0"
+              },
+              {
+                "ecosystem": "npm",
+                "name": "lodash",
+                "version": "4.17.15"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "doaj_article_search",
+      "url": "https://api.hergertsynthora.com/v1/doaj-article-search",
+      "amount": "5000",
+      "description": "Find open access research papers and academic articles in the DOAJ journal index for 0.005 USDC on Base. Send query, page and pageSize (1 to 20). Read articulos and total_coincidencias. Authors, DOI and links depend on supplied metadata. Each journal sets article reuse terms.",
+      "title": "Artículos open access en DOAJ",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "query",
+            "examples": [
+              "machine learning"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 10,
+            "examples": [
+              2
+            ]
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "examples": [
+          {
+            "query": "machine learning",
+            "pageSize": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "email_posture",
+      "url": "https://api.hergertsynthora.com/v1/email-posture",
+      "amount": "5000",
+      "description": "SYNTHORA email-posture: Email security posture of any domain, requirement by requirement: Google/Yahoo and Microsoft bulk-sender rules, PCI DSS 5.4.1 anti-phishing evidence and best practice (DMARC enforcement, SPF lookup count, DKIM across 54 selectors, MTA-STS policy and MX coverage, TLS-RPT, DNSSEC, DANE, BIMI). Returns a 0-100 grade, the exact DNS records to publish for each gap, a plain-language action plan drafted by our own model (marked as AI) and self-resolving calibration questions. Deterministic DNS over redundant DoH resolvers, Ed25519-signed, no charge on failure, no free tier.",
+      "title": "Email Posture",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "Domain or email address (only its domain is used)",
+            "examples": [
+              "paypal.com"
+            ]
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ],
+            "description": "Language of the action plan",
+            "examples": [
+              "en"
+            ]
+          },
+          "explain": {
+            "type": "boolean",
+            "description": "Queue the plain-language plan from our own model (default true)"
+          },
+          "dkim_selectors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Extra DKIM selectors to probe (max 10)"
+          }
+        },
+        "required": [
+          "domain"
+        ],
+        "examples": [
+          {
+            "domain": "paypal.com",
+            "lang": "en"
+          }
+        ]
+      }
+    },
+    {
+      "name": "x402_preflight",
+      "url": "https://api.hergertsynthora.com/v1/x402-preflight",
+      "amount": "5000",
+      "description": "Check a live x402 payment challenge. Send a public HTTPS url, optional expected_payTo and max_price_usdc. Pay 0.005 USDC on Base. See price spike and recipient change signals, catalog gaps and the option checked. The target receives no payment. Settlement and delivery remain unverified.",
+      "title": "X402 Preflight",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "https URL of the x402 endpoint you are about to pay",
+            "examples": [
+              "https://agent.pocket.network/v1/dns-whois-rdap"
+            ]
+          },
+          "expected_payTo": {
+            "type": "string"
+          },
+          "max_price_usdc": {
+            "type": "number",
+            "examples": [
+              0.01
+            ]
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ]
+          },
+          "explain": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "examples": [
+          {
+            "url": "https://agent.pocket.network/v1/dns-whois-rdap",
+            "max_price_usdc": 0.01
+          }
+        ]
+      }
+    },
+    {
+      "name": "pago_seguro",
+      "url": "https://api.hergertsynthora.com/v1/pago-seguro",
+      "amount": "9500",
+      "description": "Verify IBAN format and review supplier bank account changes for invoice fraud. Send iban_nuevo, previous iban_anterior and supplier name in proveedor.nombre. Get risk signals and next checks for 0.0095 USDC on Base. Account ownership unverified. acepta_parcial opts into paid partial coverage.",
+      "title": "Pago Seguro",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "iban_nuevo": {
+            "type": "string",
+            "examples": [
+              "LT121000011101001000"
+            ]
+          },
+          "iban_anterior": {
+            "type": "string",
+            "examples": [
+              "ES9121000418450200051332"
+            ]
+          },
+          "proveedor": {
+            "type": "object",
+            "properties": {
+              "nombre": {
+                "type": "string"
+              },
+              "pais": {
+                "type": "string"
+              },
+              "vat": {
+                "type": "string"
+              },
+              "lei": {
+                "type": "string"
+              },
+              "dominio": {
+                "type": "string"
+              }
+            },
+            "examples": [
+              {
+                "nombre": "Example Supplies SL",
+                "pais": "ES",
+                "dominio": "example.org"
+              }
+            ]
+          },
+          "cabeceras_correo": {
+            "type": "string",
+            "description": "Raw headers of the email that requested the change",
+            "examples": [
+              "From: <billing@example-payments.invalid>\nReply-To: <accounts@example.invalid>\n"
+            ]
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ]
+          },
+          "explain": {
+            "type": "boolean"
+          },
+          "receptor_correo": {
+            "type": "string",
+            "description": "authserv-id of YOUR receiving mail server (e.g. mx.google.com); only that Authentication-Results line is trusted"
+          },
+          "acepta_parcial": {
+            "type": "boolean",
+            "default": false,
+            "description": "Set true only to pay for a partial or unavailable sanctions screen when the service would otherwise decline it. Possible matches, including stale-list hits, can still be returned and charged. Check coverage before relying on any result."
+          }
+        },
+        "required": [
+          "iban_nuevo"
+        ],
+        "examples": [
+          {
+            "iban_nuevo": "LT121000011101001000",
+            "iban_anterior": "ES9121000418450200051332",
+            "proveedor": {
+              "nombre": "Example Supplies SL",
+              "pais": "ES",
+              "dominio": "example.org"
+            },
+            "cabeceras_correo": "From: <billing@example-payments.invalid>\nReply-To: <accounts@example.invalid>\n"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tls_pqc",
+      "url": "https://api.hergertsynthora.com/v1/tls-pqc",
+      "amount": "9500",
+      "description": "SYNTHORA tls-pqc: TLS and post-quantum readiness of any public TLS server: does it negotiate the hybrid X25519MLKEM768 key exchange (and SSH mlkem768x25519 on request), certificate validity, chain, hostname, key and SCTs, TLS 1.0-1.3 support, HSTS, CAA, and the impact of the CA/B Forum SC-081 lifetime cuts (200/100/47 days) on renewals. Returns a grade, prioritized fixes, a plain-language plan drafted by our own model (marked as AI) and self-resolving calibration questions. Real handshakes with OpenSSL 3.5, Ed25519-signed, no charge on failure, no free tier.",
+      "title": "Tls Pqc",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "host": {
+            "type": "string",
+            "description": "Public host name (or URL) to check",
+            "examples": [
+              "cloudflare.com"
+            ]
+          },
+          "port": {
+            "type": "integer",
+            "enum": [
+              443,
+              8443,
+              465,
+              993,
+              995
+            ],
+            "description": "TLS port (default 443)"
+          },
+          "ssh": {
+            "type": "boolean",
+            "description": "Also check SSH post-quantum key exchange on port 22"
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ],
+            "examples": [
+              "en"
+            ]
+          },
+          "explain": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "host"
+        ],
+        "examples": [
+          {
+            "host": "cloudflare.com",
+            "lang": "en"
+          }
+        ]
+      }
+    },
+    {
+      "name": "air_quality",
+      "url": "https://api.hergertsynthora.com/v1/air-quality",
+      "amount": "10000",
+      "description": "Provide a city or latitude/longitude to retrieve Open-Meteo air-quality model fields: PM2.5, PM10, ozone, NO2 and published AQI indices. Returns units, model observation time, capture time and missing-field coverage. City lookup uses the first geocoding result; coordinates avoid ambiguity. Model output is not a local station measurement or a health assessment.",
+      "title": "Calidad del aire modelada",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "SYNTHORA air-quality: live air quality for any city or lat,lon — PM2.5/PM10/ozone/NO2, EU and US AQI, and a WHO-threshold operational verdict (good/moderate/harmful). Source: open-meteo Air Quality (C",
+            "examples": [
+              "Delhi"
+            ]
+          }
+        },
+        "examples": [
+          {
+            "input": "Delhi"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bitcoin_fees",
+      "url": "https://api.hergertsynthora.com/v1/bitcoin-fees",
+      "amount": "10000",
+      "description": "SYNTHORA bitcoin-fees: Bitcoin fee tiers in sat/vB (fastest/half-hour/hour/economy/minimum) plus current block height. Source: mempool.space public API, keyless. Bitcoin only.",
+      "title": "Comisiones Bitcoin",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "red": {
+            "type": "string",
+            "const": "bitcoin",
+            "description": "Optional Bitcoin-only selector; exact lowercase bitcoin. Omit for Bitcoin. Does not select fee tier."
+          },
+          "network": {
+            "type": "string",
+            "const": "bitcoin",
+            "description": "Optional Bitcoin-only selector; exact lowercase bitcoin. Omit for Bitcoin. Does not select fee tier."
+          }
+        },
+        "additionalProperties": false,
+        "examples": [
+          {}
+        ]
+      }
+    },
+    {
+      "name": "defi_llama_tvl_ranking",
+      "url": "https://api.hergertsynthora.com/v1/defi-llama-tvl-ranking",
+      "amount": "10000",
+      "description": "Request a top count from 1 to 200, default 50, to rank valid DefiLlama protocol records by reported TVL in USD. Includes source-universe counts, discarded rows and capture time. The provider universe can include centralized exchanges. Observation time is unavailable; TVL is not an attestation of reserves or solvency.",
+      "title": "TVL de protocolos DeFi",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "description": "top N, default 50, max 200",
+            "examples": [
+              50
+            ]
+          }
+        },
+        "examples": [
+          {
+            "limit": 50
+          }
+        ]
+      }
+    },
+    {
+      "name": "defi_yields",
+      "url": "https://api.hergertsynthora.com/v1/defi-yields",
+      "amount": "10000",
+      "description": "Filter DefiLlama yield pools using red, activo or protocolo; optional pool_id requests bounded history. Returns up to 15 selected pools, APY/TVL fields, coverage and source-specific capture metadata. Class-based outlier and divergence rules are descriptive, with match gaps disclosed. Snapshot timing, pool comparability and investment outcomes are not independently established.",
+      "title": "Rendimientos de pools DeFi",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "red": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Optional nonempty chain name, trimmed and matched case-insensitively for exact equality against captured pool.chain. Omit for all captured eligible chains. A chain outside that captured universe returns an explicit error; this does not select another data source."
+          },
+          "activo": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Optional nonempty asset symbol token. It is trimmed, uppercased and matched against tokens of the pool symbol (for example USDC); not a substring, contract-address or mint lookup. Omit for all eligible symbols. A token with no matches may produce an empty selected list."
+          },
+          "protocolo": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Optional nonempty protocol/project identifier, such as aave-v3. Trimmed and matched case-insensitively for exact equality with pool.proyecto; not a substring or protocol-contract lookup. Omit for all projects in the captured eligible universe."
+          },
+          "pool_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Optional exact pool ID for local batch-history retrieval only; it does not filter the current top-pool list. History defaults to 30 days unless historial_dias supplies 1-90. This is not a live DefiLlama history request; missing local history is disclosed as a gap."
+          },
+          "desde": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Optional timezone-aware ISO8601 cut, not in the future. Compares current eligible pools with the latest local batch at or before that cut. Changes use the full eligible universe, independently of red/activo/protocolo display filters. Missing older batches are reported; no history coverage is guaranteed."
+          },
+          "historial_dias": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90,
+            "description": "Requires pool_id; history availability is not guaranteed."
+          }
+        },
+        "examples": [
+          {}
+        ]
+      }
+    },
+    {
+      "name": "ecb_forex_fixing_vs_market",
+      "url": "https://api.hergertsynthora.com/v1/ecb-forex-fixing-vs-market",
+      "amount": "10000",
+      "description": "SYNTHORA ecb-forex-fixing-vs-market: Compare the official ECB daily EUR/USD reference fixing with a client-supplied USD-per-EUR quote, timestamp and provenance. Reports deviation in basis points and coverage/freshness gaps. The client quote is not independently verified. No live market quote is supplied or inferred; this commercial path does not redistribute open.er-api rates. Source: ECB, free of charge at ecb.europa.eu; values derived by SYNTHORA; rates not for transactions.",
+      "title": "Comparar EUR/USD con el BCE",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "market_rate": {
+            "oneOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ],
+            "description": "Required positive finite USD per EUR quote supplied by the client, as a JSON number or decimal numeric string. Backend rejects booleans, nonnumeric, nonfinite, overflow and float-underflow-to-zero values. String positivity and numeric validity are checked by the backend.",
+            "examples": [
+              "1.0"
+            ]
+          },
+          "market_timestamp_unix": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "description": "Required client quote timestamp in Unix seconds UTC. Backend rejects booleans, unrepresentable dates and times more than 300 seconds in the future. Historical timestamps are accepted but age/coverage gaps may prevent a quality claim.",
+            "examples": [
+              1
+            ]
+          },
+          "market_provenance": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Required client-supplied quote provenance, at most 1000 characters and nonempty after whitespace trimming. Attribution is not independent verification or evidence of usage rights.",
+            "examples": [
+              "SYNTHETIC DOCUMENTATION EXAMPLE; not a market observation; replace all quote fields before use"
+            ]
+          },
+          "par": {
+            "type": "string",
+            "const": "EUR/USD",
+            "default": "EUR/USD",
+            "description": "Only supported pair, EUR/USD; quote units are USD per EUR. Omission defaults to EUR/USD."
+          }
+        },
+        "required": [
+          "market_rate",
+          "market_timestamp_unix",
+          "market_provenance"
+        ],
+        "additionalProperties": false,
+        "examples": [
+          {
+            "market_rate": "1.0",
+            "market_timestamp_unix": 1,
+            "market_provenance": "SYNTHETIC DOCUMENTATION EXAMPLE; not a market observation; replace all quote fields before use"
+          }
+        ]
+      }
+    },
+    {
+      "name": "payto_preflight",
+      "url": "https://api.hergertsynthora.com/v1/payto-preflight",
+      "amount": "10000",
+      "description": "Check a payment address against a stored x402 registry snapshot. Send endpoint_url, expected_payTo and chain. For 0.010 USDC on Base, compare the recipient and inspect last_seen. A match cannot verify current availability, price or delivery. No live request to the seller.",
+      "title": "Receptor de pago en el registro",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "chain": {
+            "type": "string",
+            "examples": [
+              "eip155:8453"
+            ]
+          },
+          "endpoint_url": {
+            "format": "uri",
+            "type": "string",
+            "examples": [
+              "https://api.hergertsynthora.com/v1/pago-seguro"
+            ]
+          },
+          "expected_asset": {
+            "type": "string"
+          },
+          "expected_payTo": {
+            "type": "string",
+            "examples": [
+              "0x6D9F318463168fF637b50E5b9a21392e97c7c167"
+            ]
+          }
+        },
+        "required": [
+          "endpoint_url"
+        ],
+        "type": "object",
+        "examples": [
+          {
+            "endpoint_url": "https://api.hergertsynthora.com/v1/pago-seguro",
+            "expected_payTo": "0x6D9F318463168fF637b50E5b9a21392e97c7c167",
+            "chain": "eip155:8453"
+          }
+        ]
+      }
+    },
+    {
+      "name": "stablecoin_supply",
+      "url": "https://api.hergertsynthora.com/v1/stablecoin-supply",
+      "amount": "10000",
+      "description": "SYNTHORA stablecoin-supply: circulating USD supply, price and peg deviation in basis points for the top stablecoins (USDT, USDC, DAI...), with a depeg alert flag above 50 bps. Optional symbol filter. Free source: stablecoins.llama.fi (DefiLlama), no API key, timestamped.",
+      "title": "Oferta de stablecoins",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "SYNTHORA stablecoin-supply: circulating USD supply, price and peg deviation in basis points for the top stablecoins (USDT, USDC, DAI...), with a depeg alert flag above 50 bps. Optional symbol filter. ",
+            "examples": [
+              "USDC"
+            ]
+          }
+        },
+        "examples": [
+          {
+            "input": "USDC"
+          }
+        ]
+      }
+    },
+    {
+      "name": "top_crypto",
+      "url": "https://api.hergertsynthora.com/v1/top-crypto",
+      "amount": "10000",
+      "description": "SYNTHORA top-crypto: Top N cryptocurrencies by market cap (default 10, max 50): rank, price, 24h change, volume and market cap in USD. Source: CoinGecko free API, keyless, timestamped.",
+      "title": "Ranking de criptoactivos",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "description": "top N, default 10, max 50",
+            "examples": [
+              10
+            ]
+          }
+        },
+        "examples": [
+          {
+            "limit": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "domain_lookalikes",
+      "url": "https://api.hergertsynthora.com/v1/domain-lookalikes",
+      "amount": "19000",
+      "description": "SYNTHORA domain-lookalikes: Brand-impersonation radar: finds lookalike domains that are ALREADY registered for your domain (typos, keyboard slips, homoglyphs, hyphens, bitsquatting, phishing suffixes, TLD swaps; up to 450 candidates) and whether they are armed to impersonate you: active mail (MX), resolving, age and registrar (RDAP), parked, or probably your own defensive registration. Ranked high/medium/low with actions, a plain-language plan by our own model (marked as AI) and a self-resolving calibration question. Public DNS (DoH) and RDAP only; lookalikes are never contacted. Ed25519-signe",
+      "title": "Domain Lookalikes",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "Your brand's domain",
+            "examples": [
+              "paypal.com"
+            ]
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es"
+            ]
+          },
+          "explain": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "domain"
+        ],
+        "examples": [
+          {
+            "domain": "paypal.com"
+          }
+        ]
+      }
+    },
+    {
+      "name": "token_safety_verdict",
+      "url": "https://api.hergertsynthora.com/v1/token-safety-verdict",
+      "amount": "20000",
+      "description": "Base ERC-20 token safety before a swap. POST a token address as \"token\" with \"chain\":\"base\". Pay 0.020 USDC via x402. Read result.result.verdict, reasons and unknown. Owner, bytecode flags and Uniswap v3 WETH pools. Quotes cannot prove sellability or taxes. Holder distribution unknown. Never SAFE.",
+      "title": "Token Safety Verdict (on-chain only)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Base ERC-20 contract, 0x and 40 hex digits. WETH is the reference asset and cannot be scored against itself.",
+            "pattern": "^0x[0-9a-fA-F]{40}$",
+            "minLength": 42,
+            "maxLength": 42,
+            "not": {
+              "const": "0x4200000000000000000000000000000000000006"
+            },
+            "examples": [
+              "0x4ed4E862860beD51a9570b96d89aF5E1B0Efefed"
+            ]
+          },
+          "chain": {
+            "type": "string",
+            "enum": [
+              "base"
+            ],
+            "description": "Base mainnet only.",
+            "default": "base",
+            "examples": [
+              "base"
+            ]
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "additionalProperties": false,
+        "examples": [
+          {
+            "token": "0x4ed4E862860beD51a9570b96d89aF5E1B0Efefed",
+            "chain": "base"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ecb_macro",
+      "url": "https://api.hergertsynthora.com/v1/ecb-macro",
+      "amount": "30000",
+      "description": "Retrieve latest euro-area observations from fixed ECB macroeconomic series; optional region U2 and mode latest only. Returns current and previous values, units, observation dates, status flags and percentage-point changes where applicable. Provisional observations remain labeled and revisions are possible. Single institutional-source snapshot: no revision vintages, no cross-provider verification. Source: ECB, free of charge at ecb.europa.eu; derived by SYNTHORA; not for transactions.",
+      "title": "Series macroeconómicas del BCE",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "region": {
+            "type": "string",
+            "const": "U2",
+            "description": "Compatibility field constrained to U2 by the public schema. The currently routed backend ignores this argument and requests its three fixed Euro-area (U2) ECB series; it cannot select another region."
+          },
+          "mode": {
+            "type": "string",
+            "const": "latest",
+            "description": "Compatibility field constrained to latest by the public schema. The currently routed backend ignores it and requests the last two observations of each fixed series. It provides no selectable date/history mode; latest is not a live-feed or freshness guarantee."
+          }
+        },
+        "additionalProperties": false,
+        "examples": [
+          {}
+        ]
+      }
+    },
+    {
+      "name": "exchange_rates_verified",
+      "url": "https://api.hergertsynthora.com/v1/exchange-rates-verified",
+      "amount": "30000",
+      "description": "Use mode client_comparison with a base currency and dated, sourced caller-supplied quotes to compare against ECB reference rates within ECB coverage. Returns per-currency differences, source dates and capture metadata. The caller quote is not an independent market feed. Unsupported legacy feed requests are rejected; quote accuracy, provenance and redistribution rights remain unverified. Source: ECB, free of charge at ecb.europa.eu; values derived by SYNTHORA; rates not for transactions.",
+      "title": "Comparar cotizaciones con el BCE",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "JSON string with mode client_comparison, base and dated quotes including source. Replace the illustrative data.",
+            "examples": [
+              "{\"mode\": \"client_comparison\", \"base\": \"EUR\", \"quotes\": {\"date\": \"2026-10-13\", \"rates\": {\"USD\": 1.1181}, \"source\": \"Synthetic client quote for private input validation; not observed market data; generated 2026-10-13T09:48:44.510023+00:00\"}}"
+            ],
+            "minLength": 1
+          }
+        },
+        "examples": [
+          {
+            "input": "{\"mode\": \"client_comparison\", \"base\": \"EUR\", \"quotes\": {\"date\": \"2026-10-13\", \"rates\": {\"USD\": 1.1181}, \"source\": \"Synthetic client quote for private input validation; not observed market data; generated 2026-10-13T09:48:44.510023+00:00\"}}"
+          }
+        ],
+        "required": [
+          "input"
+        ]
+      }
+    },
+    {
+      "name": "gas_oracle_multi",
+      "url": "https://api.hergertsynthora.com/v1/gas-oracle-multi",
+      "amount": "30000",
+      "description": "Gas price in gwei. Set chain to ethereum, base, arbitrum, optimism or polygon, or omit it to query all five. Pay 0.030 USDC on Base. Read lecturas and verificacion per chain. A single RPC is unverified. Check sample count and divergence before using a quote. Some chains may be unavailable.",
+      "title": "Gas en redes EVM",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "Alternative to chain. Use one network name."
+          },
+          "chain": {
+            "type": "string",
+            "enum": [
+              "ethereum",
+              "base",
+              "arbitrum",
+              "optimism",
+              "polygon"
+            ],
+            "description": "Select one network. Omit for all supported networks.",
+            "examples": [
+              "base"
+            ]
+          }
+        },
+        "examples": [
+          {
+            "chain": "base"
+          }
+        ]
+      }
+    },
+    {
+      "name": "gdelt_tension",
+      "url": "https://api.hergertsynthora.com/v1/gdelt-tension",
+      "amount": "30000",
+      "description": "Observed GDELT news-count bins grouped by UTC day, with source and capture times and explicit partial coverage. No calibrated tension probability or trading recommendation. Exact topic/window cache, six-hour capture limit; upstream or cache failure is not chargeable. Data: GDELT Project, https://www.gdeltproject.org/",
+      "title": "Cobertura de noticias en GDELT",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "maximum": 30,
+            "minimum": 2,
+            "type": "integer",
+            "examples": [
+              7
+            ]
+          },
+          "query": {
+            "maxLength": 250,
+            "minLength": 1,
+            "type": "string",
+            "examples": [
+              "taiwan"
+            ]
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object",
+        "examples": [
+          {
+            "days": 7,
+            "query": "taiwan"
+          }
+        ]
+      }
+    },
+    {
+      "name": "github_repo_activity",
+      "url": "https://api.hergertsynthora.com/v1/github-repo-activity",
+      "amount": "30000",
+      "description": "Provide an exact owner/repository or GitHub repository URL to retrieve GitHub API metadata and activity counters. Returns repository identity, available counts, source dates, capture time and quota/cache metadata. Missing counters remain unknown and cached responses preserve original timestamps. This snapshot does not audit repository security, code quality, organic adoption or future activity.",
+      "title": "Actividad de repositorios GitHub",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "owner/repo",
+            "examples": [
+              "torvalds/linux"
+            ]
+          }
+        },
+        "examples": [
+          {
+            "input": "torvalds/linux"
+          }
+        ]
+      }
+    },
+    {
+      "name": "historical_weather",
+      "url": "https://api.hergertsynthora.com/v1/historical-weather",
+      "amount": "30000",
+      "description": "Historical weather for a place and calendar date. Set place and date. The Open-Meteo archive returns modeled values for daily high and low temperature, precipitation and maximum wind where available. Check the returned coordinates and date. Recent days can be missing. 0.030 USDC on Base.",
+      "title": "Meteorología histórica",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "Alternative place name when place is absent."
+          },
+          "place": {
+            "type": "string",
+            "description": "Place name. The first geocoder result is used. Default Madrid.",
+            "examples": [
+              "Casablanca"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Calendar day in YYYY-MM-DD. Defaults to seven days before the server date.",
+            "examples": [
+              "2026-08-01"
+            ]
+          }
+        },
+        "examples": [
+          {
+            "place": "Casablanca",
+            "date": "2026-08-01"
+          }
+        ]
+      }
+    },
+    {
+      "name": "polymarket_trades",
+      "url": "https://api.hergertsynthora.com/v1/polymarket-trades",
+      "amount": "30000",
+      "description": "Filter recent Polymarket trades from a limited upstream window of up to 500 records. Optional market text, wallet, side, min_usd and limit. Set agregar_por_wallet for aggregation. A missing match says nothing about older activity. 0.030 USDC on Base.",
+      "title": "Operaciones de Polymarket",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "Text input. Prefer the explicit market field for a title filter."
+          },
+          "market": {
+            "type": "string",
+            "description": "Substring of the market title."
+          },
+          "wallet": {
+            "type": "string",
+            "description": "Exact public proxy wallet address."
+          },
+          "min_usd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "all",
+              "buy",
+              "sell"
+            ],
+            "default": "all"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 25,
+            "examples": [
+              5
+            ]
+          },
+          "agregar_por_wallet": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "examples": [
+          {
+            "limit": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "registry_watch",
+      "url": "https://api.hergertsynthora.com/v1/registry-watch",
+      "amount": "30000",
+      "description": "Registry change history from stored registry_delta records, ordered by database timestamp and ID. Query with since (cursor or ISO8601), slug and limit (1..200). Source timestamps and coverage are included; records may be historical and do not prove current endpoint operation, payments or identity. 0.03 USDC on Base.",
+      "title": "Cambios de endpoints registrados",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "description": "Exclusive cursor del_... or timezone-aware ISO8601 timestamp"
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "description": "Optional exact stored-event slug filter. Surrounding whitespace is trimmed; matching is by equality, not substring search. latest/last/recent/ultimos clear the filter; omitting it requests recent global stored events. This selects historical registry events, not live endpoint health."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50,
+            "description": "Maximum stored events requested: advertised integer range 1-200, default 50. The current parser converts to an integer and clamps to 1-200; nonnumeric conversion fails. With no since it takes the recent tail, returned chronologically. This limit is not a freshness or coverage guarantee.",
+            "examples": [
+              50
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "examples": [
+          {
+            "limit": 50
+          }
+        ]
+      }
+    },
+    {
+      "name": "space_weather_risk",
+      "url": "https://api.hergertsynthora.com/v1/space-weather-risk",
+      "amount": "30000",
+      "description": "SYNTHORA space-weather-risk: composite operational space-weather risk verdict fusing 4 NOAA SWPC feeds (Kp/G scale, GOES X-ray flare class, solar wind, proton flux) — for defense, aviation, satellites, power grid, precision GPS. $0.03 USDC x402 Base.",
+      "title": "Observaciones del clima espacial",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "SYNTHORA space-weather-risk: composite operational space-weather risk verdict fusing 4 NOAA SWPC feeds (Kp/G scale, GOES X-ray flare class, solar wind, proton flux) — for defense, aviation, satellites",
+            "examples": [
+              ""
+            ]
+          }
+        },
+        "examples": [
+          {
+            "input": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "usgs_earthquakes",
+      "url": "https://api.hergertsynthora.com/v1/usgs-earthquakes",
+      "amount": "30000",
+      "description": "SYNTHORA usgs-earthquakes: latest earthquakes (M>=4.5 default, tunable) with PAGER alert level, tsunami flag and ACTIVE SEISMIC CLUSTER detection (>=3 events same zone in 24h) — the actionable signal for insurance-risk and disaster prediction markets. Source: USGS FDSN (official US, updated within minutes, no key). $0.03 USDC x402 Base.",
+      "title": "Terremotos USGS",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "SYNTHORA usgs-earthquakes: latest earthquakes (M>=4.5 default, tunable) with PAGER alert level, tsunami flag and ACTIVE SEISMIC CLUSTER detection (>=3 events same zone in 24h) — the actionable signal ",
+            "examples": [
+              ""
+            ]
+          }
+        },
+        "examples": [
+          {
+            "input": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "volume_anomaly",
+      "url": "https://api.hergertsynthora.com/v1/volume-anomaly",
+      "amount": "30000",
+      "description": "SYNTHORA volume-anomaly: crypto volume-anomaly alerts for arbitrage bots — assets whose 24h turnover (volume/mcap) is anomalously high vs their cohort (z-score), early pump/unusual-activity signal. Composite of CoinGecko markets + DeFiLlama DEX volume. Keyless. $0.03 USDC x402 Base.",
+      "title": "Comparación de volumen cripto",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "SYNTHORA volume-anomaly: crypto volume-anomaly alerts for arbitrage bots — assets whose 24h turnover (volume/mcap) is anomalously high vs their cohort (z-score), early pump/unusual-activity signal. Co",
+            "examples": [
+              ""
+            ]
+          }
+        },
+        "examples": [
+          {
+            "input": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "polymarket_markets",
+      "url": "https://api.hergertsynthora.com/v1/polymarket-markets",
+      "amount": "50000",
+      "description": "Search prediction markets ACROSS PLATFORMS (Polymarket + Kalshi) in one call: live prices, implied probability, volume, liquidity, end date and market conviction. Server-side search that actually finds the market (bitcoin, fed, election, geopolitics). For trading and forecasting agents tracking event odds. $0.05 USDC x402 Base. Input: {\"input\": \"bitcoin\"} (optional filter). Ed25519-signed.",
+      "title": "Mercados de predicción",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "Search prediction markets ACROSS PLATFORMS (Polymarket + Kalshi) in one call: live prices, implied probability, volume, liquidity, end date and market conviction. Server-side search that actually find",
+            "examples": [
+              "bitcoin"
+            ]
+          }
+        },
+        "examples": [
+          {
+            "input": "bitcoin"
+          }
+        ]
+      }
+    }
+  ]
+}

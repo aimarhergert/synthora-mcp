@@ -1,5 +1,23 @@
 # SYNTHORA MCP Server
 
+El adaptador local `synthora_stdio.py` permite consultar las 33 ofertas HTTP
+revisadas el 25 de diciembre de 2026 desde un cliente MCP. La búsqueda es
+gratuita y el modo inicial solo consulta precios. Con `--allow-signed`, un
+cliente compatible puede transmitir una autorización de pago del comprador
+después de comprobar el contrato. [Instalación, compras y límites](docs/X402_BRIDGE.md).
+
+```bash
+python3 -I synthora_stdio.py --check
+python3 -I scripts/build_stdio.py synthora-x402.pyz
+```
+
+El servidor remoto observado anuncia 1.3.1. El archivo histórico
+`synthora_mcp.py` de este repositorio corresponde a 1.1.0 y espera otro formato
+de manifiesto. No sirve para restaurar la versión remota actual. El adaptador
+local utiliza sus destinos HTTP revisados y deja el despliegue existente intacto.
+
+La descripción siguiente corresponde al servidor HTTP histórico.
+
 Remote MCP server (JSON-RPC 2.0, streamable HTTP, pure stdlib) exposing the
 Hergert Synthora x402 manifest as MCP tools for AI agents.
 
@@ -20,12 +38,13 @@ Hergert Synthora x402 manifest as MCP tools for AI agents.
   challenge body unmodified; paying requires an authorised x402 flow outside
   this server. Unknown tool names are rejected with JSON-RPC `-32602`.
 
-Every response declares its sources and is Ed25519-signed by SYNTHORA.
+Las ofertas de pago no acreditan una entrega. Comprueba los datos, su
+procedencia y el recibo de liquidación de cada respuesta de pago.
 
 ## Discovery
 
 - x402 discovery: https://api.hergertsynthora.com/.well-known/x402.json
-- Agent card (A2A): https://api.hergertsynthora.com/.well-known/agent.json
+- Agent card (A2A): https://api.hergertsynthora.com/.well-known/agent-card.json
 - llms.txt: https://api.hergertsynthora.com/llms.txt
 - Official MCP Registry: `com.hergertsynthora/synthora-x402`
 
